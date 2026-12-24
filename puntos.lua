@@ -72,3 +72,43 @@ bSigno.Activated:Connect(function()
 	signo = -signo
 	bSigno.Text = signo > 0 and "+" or "−"
 end)
+local UIS = game:GetService("UserInputService")
+local panel = Instance.new("Frame")
+panel.BackgroundTransparency = 1
+panel.Size = UDim2.fromOffset(174, 248)
+for _, b in ipairs(gui:GetChildren()) do
+	b.Position -= UDim2.fromOffset(10, 50)
+	b.BackgroundTransparency = 0.3
+	b.Parent = panel
+end
+panel.Parent = gui
+Instance.new("UIScale", panel).Scale = 0.75
+
+local tab = boton("≡ Puntos", 10, 90, 80)
+tab.BackgroundTransparency = 0.3
+local function seguir()
+	panel.Position = tab.Position + UDim2.fromOffset(0, 42)
+end
+seguir()
+
+local dedo, inicio, pos, movido
+tab.InputBegan:Connect(function(i)
+	if i.UserInputType == Enum.UserInputType.Touch then
+		dedo, inicio, pos, movido = i, i.Position, tab.Position, false
+	end
+end)
+local c1 = UIS.InputChanged:Connect(function(i)
+	if i ~= dedo then return end
+	local d = i.Position - inicio
+	if d.Magnitude > 8 then movido = true end
+	if movido then
+		tab.Position = pos + UDim2.fromOffset(d.X, d.Y)
+		seguir()
+	end
+end)
+local c2 = UIS.InputEnded:Connect(function(i)
+	if i ~= dedo then return end
+	dedo = nil
+	if not movido then panel.Visible = not panel.Visible end
+end)
+gui.Destroying:Connect(function() c1:Disconnect() c2:Disconnect() end)
