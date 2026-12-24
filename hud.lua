@@ -177,3 +177,16 @@ gui.Destroying:Connect(function()
 	limpiar()
 	if camFija then workspace.CurrentCamera.CameraType = Enum.CameraType.Custom end
 end)
+local todo = boton("CONGELAR", 0, 0, 120, gui)
+todo.Position = UDim2.new(0.5, -60, 0, 60)
+todo.Activated:Connect(function()
+	camFija = not camFija
+	joyOff = camFija
+	workspace.CurrentCamera.CameraType = camFija and Enum.CameraType.Scriptable or Enum.CameraType.Custom
+	pcall(function()
+		local c = require(plr.PlayerScripts.PlayerModule):GetControls()
+		if joyOff then c:Disable() else c:Enable() end
+	end)
+	todo.Text = camFija and "SOLTAR" or "CONGELAR"
+	todo.BackgroundColor3 = camFija and Color3.fromRGB(170, 50, 50) or Color3.fromRGB(48, 48, 60)
+end)
